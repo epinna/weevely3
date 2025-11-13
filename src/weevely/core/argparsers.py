@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from . import config
 from . import messages
 from .weexceptions import ArgparseError
 
@@ -15,7 +16,7 @@ class HelpParser(argparse.ArgumentParser):
     """
 
     def error(self, message):
-        sys.stderr.write("error: %s\n" % message)
+        sys.stderr.write(f"error: {message}\n")
         self.print_help()
         raise ArgparseError(message)
 
@@ -31,13 +32,13 @@ class CliParser(argparse.ArgumentParser):
         """
         subparser_found = False
         for arg in sys.argv[1:]:
-            if arg in ["-h", "--help"]:  # global help if no subparser
+            if arg in ["-h", "--help", "-v", "--version"]:  # global help or version info if no subparser
                 break
         else:
             for x in self._subparsers._actions:
                 if not isinstance(x, argparse._SubParsersAction):
                     continue
-                for sp_name in x._name_parser_map.keys():
+                for sp_name in x._name_parser_map:
                     if sp_name in sys.argv[1:]:
                         subparser_found = True
             if not subparser_found:
@@ -49,6 +50,6 @@ class CliParser(argparse.ArgumentParser):
                     args.insert(0, name)
 
     def error(self, message):
-        sys.stderr.write(messages.generic.weevely_s_error_s_usage % (messages.version, message))
+        sys.stderr.write(messages.generic.weevely_s_error_s_usage % (config.version, message))
         # self.print_help()
         raise ArgparseError(message)
